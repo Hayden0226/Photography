@@ -7876,6 +7876,24 @@
           "随手"
         ]
       }
+    },
+    {
+      "key": "随手/20261130125056.jpg",
+      "title": "",
+      "descriptions": {
+        "zh-CN": "",
+        "en": ""
+      },
+      "tags": [],
+      "aiContext": {
+        "currentTitle": "20261130125056",
+        "dateTaken": "2026-11-30T12:50:56.000Z",
+        "camera": "",
+        "lens": "",
+        "categoryTags": [
+          "随手"
+        ]
+      }
     }
   ]
 }
