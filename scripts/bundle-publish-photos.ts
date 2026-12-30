@@ -8,9 +8,9 @@ import sharp from 'sharp'
 // 这里只压缩“发布用”的大图副本，私人仓库里的原图保持不动。
 const PHOTOS_ROOT = path.resolve(process.cwd(), process.env.AFILMORY_PHOTOS_PATH || 'photos')
 const DIST_PHOTOS_DIR = path.resolve(process.cwd(), process.env.AFILMORY_PUBLISH_PHOTOS_DIR || 'apps/web/dist/photos')
-const COMPRESS_THRESHOLD_BYTES = 1.5 * 1024 * 1024
-const MAX_EDGE = 3200
-const JPEG_QUALITY = 85
+const COMPRESS_THRESHOLD_BYTES = 8 * 1024 * 1024
+const MAX_EDGE = 6000
+const JPEG_QUALITY = 90
 const CONCURRENCY = 4
 
 const JPEG_EXTENSIONS = new Set(['.jpg', '.jpeg'])
@@ -48,20 +48,15 @@ async function bundleFile(relativePath: string): Promise<BundleResult> {
   const sourceBytes = (await stat(sourcePath)).size
   const extension = path.extname(relativePath).toLowerCase()
 
-  if (JPEG_EXTENSIONS.has(extension)) {
-    const metadata = await sharp(sourcePath).metadata()
-    const longEdge = Math.max(metadata.width ?? 0, metadata.height ?? 0)
+  if (JPEG_EXTENSIONS.has(extension) && sourceBytes > COMPRESS_THRESHOLD_BYTES) {
+    await sharp(sourcePath)
+      .rotate()
+      .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: 'inside', withoutEnlargement: true })
+      .jpeg({ quality: JPEG_QUALITY, mozjpeg: true })
+      .toFile(targetPath)
 
-    if (sourceBytes > COMPRESS_THRESHOLD_BYTES || longEdge > MAX_EDGE) {
-      await sharp(sourcePath)
-        .rotate()
-        .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: 'inside', withoutEnlargement: true })
-        .jpeg({ quality: JPEG_QUALITY, mozjpeg: true })
-        .toFile(targetPath)
-
-      const outputBytes = (await stat(targetPath)).size
-      return { compressed: true, sourceBytes, outputBytes }
-    }
+    const outputBytes = (await stat(targetPath)).size
+    return { compressed: true, sourceBytes, outputBytes }
   }
 
   await cp(sourcePath, targetPath)
