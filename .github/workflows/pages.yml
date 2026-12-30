@@ -70,7 +70,9 @@ jobs:
           git push origin HEAD:main || echo "::warning::提交描述条目失败，请手动提交 content/photo-descriptions.json"
 
       - name: Bundle original photos into the deployment
-        run: pnpm run photos:bundle
+        run: |
+          mkdir -p apps/web/dist/photos
+          cp -r photos/* apps/web/dist/photos/
 
       - name: Add Pages hints (custom domain + no Jekyll)
         run: |
