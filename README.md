@@ -251,7 +251,7 @@ export default defineBuilderConfig(() => ({
 }))
 ```
 
-`@afilmory/builder` 支持 `local`、`s3`、`github` 和 `eagle` 存储提供商。当前部署由 GitHub Pages 直接发布 `apps/web/dist/`，原图随构建产物一起发布（见部署章节）。
+`@afilmory/builder` 支持 `local`、`s3`、`github` 和 `eagle` 存储提供商。当前部署由 GitHub Pages 直接发布 `apps/web/dist/`，发布用原图（长边不超过 3200px）随构建产物一起发布（见部署章节）。
 
 ## 照片维护流程
 
@@ -297,7 +297,7 @@ pnpm build
 - `pnpm run photos:standardize` 标准化照片
 - GPS 隐私保护是本地手动步骤，CI 不会自动模糊化坐标（照片在本地处理）。
 - `pnpm run build` 生成 manifest、缩略图和静态站点
-- 将 `photos/*` 原图复制进 `apps/web/dist/photos/`，随站点一起发布
+- `pnpm run photos:bundle` 把 `photos/*` 打包进 `apps/web/dist/photos/` 随站点一起发布；其中 JPEG 会压到最长边 3200px、质量 85，避免站点体积超过 GitHub Pages 的限制（私人仓库里的原图不动）
 - 写入 `CNAME`（`visuals.haydenweb.com`）和 `.nojekyll`
 - 通过 `actions/configure-pages` + `actions/upload-pages-artifact` + `actions/deploy-pages` 部署
 
